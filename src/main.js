@@ -1,6 +1,7 @@
 import "./style.css";
 import { zipSync } from "fflate";
 import { createEngine } from "./engine.js";
+import { readFrameSvg } from "./frame-svg.js";
 import { factions } from "./factions/index.js";
 import {
   defaultSettings,
@@ -30,7 +31,12 @@ try {
 const state = loadState(storage);
 if (!state.tokens.some((t) => t.id === state.editing)) state.editing = null;
 
-const generate = createEngine();
+const engine = createEngine();
+const frameOf = ({ faction }) => state.frames.find((f) => f.id === faction);
+const generate = (settings, options) =>
+  engine({ ...settings, frame: frameOf(settings)?.design }, options);
+const labelOf = (settings) =>
+  factions[settings.faction]?.label ?? frameOf(settings)?.name ?? "Own frame";
 let viewer,
   current = null,
   sequence = 0,
@@ -51,8 +57,20 @@ function persist() {
     );
 }
 
-for (const faction of Object.values(factions))
-  $("faction").add(new Option(faction.label, faction.id));
+function fillFactions() {
+  $("faction").replaceChildren(
+    ...Object.values(factions).map((f) => new Option(f.label, f.id)),
+    ...state.frames.map((f) => new Option(`Own: ${f.name}`, f.id)),
+  );
+}
+
+function updateFrameControls() {
+  const custom = Boolean(frameOf({ faction: $("faction").value }));
+  $("remove-frame").hidden = !custom;
+  $("arrow").disabled = custom;
+}
+
+fillFactions();
 for (const key of Object.keys(limits)) {
   [$(key).min, $(key).max] = limits[key];
 }
@@ -71,6 +89,7 @@ function fillForm(settings) {
   $("arrow").checked = settings.arrow;
   for (const key of Object.keys(limits)) $(key).value = settings[key];
   $("size-slider").value = settings.width;
+  updateFrameControls();
 }
 
 function readForm() {
@@ -354,7 +373,7 @@ function renderMine() {
       const load = () => edit(token, token.id);
       const item = card(
         token,
-        `${factions[token.faction].label} · ${token.width} mm${token.arrow ? "" : " · no arrow"}`,
+        `${labelOf(token)} · ${token.width} mm${token.arrow ? "" : " · no arrow"}`,
         action("Edit", load),
         stl,
         remove,
@@ -378,7 +397,7 @@ function save(id) {
   }
   state.editing = id;
   state.settings = settings;
-  state.tokens = upsertToken(state.tokens, id, settings);
+  state.tokens = upsertToken(state.tokens, id, settings, state.frames);
   persist();
   renderMine();
   updateButtons();
@@ -436,6 +455,38 @@ $("download-svg").addEventListener("click", () => {
     "image/svg+xml",
   );
 });
+$("frame-file").addEventListener("change", async () => {
+  const [file] = $("frame-file").files;
+  $("frame-file").value = "";
+  if (!file) return;
+  try {
+    const frame = {
+      id: `custom-${newId()}`,
+      name: file.name.replace(/\.svg$/i, "").slice(0, 40),
+      design: readFrameSvg(await file.text()),
+    };
+    state.frames = [...state.frames, frame];
+    fillFactions();
+    $("faction").value = frame.id;
+    updateFrameControls();
+    formChanged();
+  } catch (error) {
+    setStatus(error.message, "error");
+  }
+});
+$("remove-frame").addEventListener("click", () => {
+  const id = $("faction").value;
+  if (state.tokens.some((t) => t.faction === id)) {
+    setStatus("Delete the saved tokens that use this frame first.", "error");
+    return;
+  }
+  state.frames = state.frames.filter((f) => f.id !== id);
+  fillFactions();
+  $("faction").value = "terran";
+  updateFrameControls();
+  formChanged();
+});
+$("faction").addEventListener("input", updateFrameControls);
 $("zip-all").addEventListener("click", () =>
   downloadZip(defaultTokens, "sc-token-all.zip"),
 );

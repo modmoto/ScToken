@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7f2" />
+    <meta name="theme-color" content="#060a12" />
     <meta
       name="description"
       content="Create 3D-printable StarCraft tabletop tokens and download them as STL. Entirely in your browser."
@@ -11,13 +11,13 @@
     <title>sc-token — Tokens for your tabletop</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 52 24H42v8h18v26H4V32h18v-8H12Z' fill='%232b6557'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 52 24H42v8h18v26H4V32h18v-8H12Z' fill='%2338bdf8'/%3E%3C/svg%3E"
     />
   </head>
   <body>
     <header class="header">
       <a class="brand" href="./"
-        ><span class="brand-icon">s.</span> sc-token</a
+        ><span class="brand-icon">SC</span> sc-token</a
       >
       <h1 class="header-title">Small token. Clear orders.</h1>
     </header>
@@ -35,6 +35,17 @@
             <div class="field">
               <label for="faction">Faction</label>
               <select id="faction"></select>
+            </div>
+            <div class="field">
+              <label for="frame-file">Own frame · SVG <em>stays in this browser</em></label>
+              <input id="frame-file" type="file" accept=".svg,image/svg+xml" />
+              <p class="tiny">
+                Filled and stroked shapes become the relief. Optional ids:
+                “base” for the outline, “text” for the text area.
+              </p>
+              <button type="button" id="remove-frame" class="text-button" hidden>
+                Remove this frame
+              </button>
             </div>
             <div class="field">
               <label for="line1">Text · line 1</label>
@@ -141,7 +152,7 @@
               ↺
             </button>
             <div class="viewer-hint">
-              Drag to rotate <span>·</span> Scroll to zoom
+              Drag to rotate
             </div>
           </div>
           <div class="preview-bottom">
@@ -197,7 +208,7 @@
         <div id="ready"></div>
       </section>
       <footer>
-        <span>Unofficial fan project. Font: Courier Prime (SIL OFL 1.1).</span
+        <span>Unofficial fan project. Fonts: Courier Prime and Rajdhani (SIL OFL 1.1).</span
         ><span>No account. No upload. Just your tokens.</span>
       </footer>
     </main>

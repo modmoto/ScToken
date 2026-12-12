@@ -1,3 +1,4 @@
+import { isFrame } from "./custom-frame.js";
 import { factions } from "./factions/index.js";
 import { defaults, limits, textLines } from "./token.js";
 
@@ -15,11 +16,14 @@ const isObject = (value) =>
 const inRange = (value, [min, max]) =>
   Number.isFinite(value) && value >= min && value <= max;
 
-function sanitize(input) {
+const isFaction = (id, frames) =>
+  Object.hasOwn(factions, id) || frames.some((f) => f.id === id);
+
+function sanitize(input, frames = []) {
   const source = isObject(input) ? input : {};
   const lines = Array.isArray(source.lines) ? source.lines : null;
   return {
-    faction: Object.hasOwn(factions, source.faction)
+    faction: isFaction(source.faction, frames)
       ? source.faction
       : defaultSettings.faction,
     lines: lines
@@ -36,10 +40,10 @@ function sanitize(input) {
   };
 }
 
-const isToken = (token) =>
+const isToken = (token, frames) =>
   isObject(token) &&
   typeof token.id === "string" &&
-  Object.hasOwn(factions, token.faction) &&
+  isFaction(token.faction, frames) &&
   Array.isArray(token.lines) &&
   token.lines.every((line) => typeof line === "string") &&
   textLines(token.lines).length > 0;
@@ -51,20 +55,24 @@ export function loadState(storage) {
   } catch {
     data = null;
   }
+  const frames = (Array.isArray(data?.frames) ? data.frames : []).filter(
+    isFrame,
+  );
   return {
-    settings: sanitize(data?.settings),
+    frames,
+    settings: sanitize(data?.settings, frames),
     editing: typeof data?.editing === "string" ? data.editing : null,
     tokens: (Array.isArray(data?.tokens) ? data.tokens : [])
-      .filter(isToken)
-      .map((token) => ({ id: token.id, ...sanitize(token) })),
+      .filter((token) => isToken(token, frames))
+      .map((token) => ({ id: token.id, ...sanitize(token, frames) })),
   };
 }
 
-export function saveState(storage, { settings, editing, tokens }) {
+export function saveState(storage, { settings, editing, tokens, frames }) {
   try {
     storage.setItem(
       storageKey,
-      JSON.stringify({ settings, editing, tokens }),
+      JSON.stringify({ settings, editing, tokens, frames }),
     );
     return true;
   } catch {
@@ -72,8 +80,8 @@ export function saveState(storage, { settings, editing, tokens }) {
   }
 }
 
-export function upsertToken(tokens, id, settings) {
-  const token = { id, ...sanitize(settings) };
+export function upsertToken(tokens, id, settings, frames = []) {
+  const token = { id, ...sanitize(settings, frames) };
   return tokens.some((t) => t.id === id)
     ? tokens.map((t) => (t.id === id ? token : t))
     : [token, ...tokens];

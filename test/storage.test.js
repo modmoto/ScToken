@@ -38,6 +38,7 @@ test("restores settings and tokens after saving", () => {
   const tokens = upsertToken([], "a", settings);
   assert.ok(saveState(storage, { settings, editing: "a", tokens }));
   assert.deepEqual(loadState(storage), {
+    frames: [],
     settings,
     editing: "a",
     tokens: [{ id: "a", ...settings }],
@@ -62,7 +63,12 @@ test("updates and deletes tokens", () => {
 });
 
 test("survives missing, corrupt and blocked storage", () => {
-  const empty = { settings: defaultSettings, editing: null, tokens: [] };
+  const empty = {
+    frames: [],
+    settings: defaultSettings,
+    editing: null,
+    tokens: [],
+  };
   for (const storage of [
     memory(),
     memory("{not json"),
@@ -96,4 +102,22 @@ test("drops invalid tokens and repairs invalid values", () => {
     state.tokens.map((t) => [t.id, t.lines, t.base]),
     [["z", ["Shade", ""], defaultSettings.base]],
   );
+});
+
+test("keeps own frames and the tokens that use them", () => {
+  const storage = memory();
+  const frames = [
+    {
+      id: "custom-a",
+      name: "Mine",
+      design: { shapes: [], strokes: [], base: [], text: { width: 1 } },
+    },
+  ];
+  const settings = { ...defaultSettings, faction: "custom-a" };
+  const tokens = upsertToken([], "a", settings, frames);
+  assert.ok(saveState(storage, { settings, editing: "a", tokens, frames }));
+  const state = loadState(storage);
+  assert.deepEqual(state.frames, frames);
+  assert.equal(state.settings.faction, "custom-a");
+  assert.equal(state.tokens[0].faction, "custom-a");
 });

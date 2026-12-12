@@ -11,8 +11,8 @@ export function createViewer(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x78856a, 2));
-  const light = new THREE.DirectionalLight(0xfff8e9, 2);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x34496b, 2));
+  const light = new THREE.DirectionalLight(0xeaf4ff, 2);
   light.position.set(-30, -40, 80);
   light.castShadow = true;
   light.shadow.mapSize.set(2048, 2048);
@@ -37,9 +37,8 @@ export function createViewer(canvas) {
   camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
+  controls.enableZoom = false;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
-  controls.minDistance = 10;
-  controls.maxDistance = 600;
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.6,
@@ -50,7 +49,7 @@ export function createViewer(canvas) {
   let mesh,
     diameter = 40;
   function reset() {
-    const distance = diameter * 1.9 * Math.max(1, 1.3 / camera.aspect);
+    const distance = diameter * 1.35 * Math.max(1, 1.3 / camera.aspect);
     camera.position.set(0, -distance * 0.5, distance * 0.866);
     controls.target.set(0, 0, 0);
     controls.update();
