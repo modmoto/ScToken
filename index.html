@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f7f2" />
+    <meta
+      name="description"
+      content="Create 3D-printable StarCraft tabletop tokens and download them as STL. Entirely in your browser."
+    />
+    <title>sc-token — Tokens for your tabletop</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 52 24H42v8h18v26H4V32h18v-8H12Z' fill='%232b6557'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href="./"
+        ><span class="brand-icon">s.</span> sc-token</a
+      >
+      <h1 class="header-title">Small token. Clear orders.</h1>
+    </header>
+    <main>
+      <div class="workspace">
+        <aside class="controls">
+          <section aria-labelledby="token-title">
+            <div class="section-heading">
+              <span class="step">01</span>
+              <h2 id="token-title">Your token</h2>
+              <button type="button" id="new" class="text-button">
+                New token
+              </button>
+            </div>
+            <div class="field">
+              <label for="faction">Faction</label>
+              <select id="faction"></select>
+            </div>
+            <div class="field">
+              <label for="line1">Text · line 1</label>
+              <input id="line1" type="text" maxlength="40" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="line2">Text · line 2 <em>optional</em></label>
+              <input id="line2" type="text" maxlength="40" autocomplete="off" />
+            </div>
+            <label class="checkbox"
+              ><input id="arrow" type="checkbox" /> With arrow</label
+            >
+            <div class="size-control">
+              <label class="range-label" for="size-slider"
+                >Size <span>Keep proportions</span></label
+              >
+              <input
+                id="size-slider"
+                type="range"
+                step="0.5"
+                aria-label="Token width slider"
+              />
+              <div class="size-fields">
+                <div class="parameter">
+                  <label for="width">Width · X</label>
+                  <div class="number-wrap">
+                    <input id="width" type="number" step="0.1" /><span>mm</span>
+                  </div>
+                </div>
+                <span class="linked" aria-hidden="true">↔</span>
+                <div class="parameter">
+                  <label for="footprint-height">Height · Y</label>
+                  <div class="number-wrap">
+                    <input
+                      id="footprint-height"
+                      type="number"
+                      step="0.1"
+                      placeholder="—"
+                    /><span>mm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button id="save" type="button" class="primary wide">
+              Save to My tokens <span aria-hidden="true">+</span>
+            </button>
+            <button id="save-copy" type="button" class="secondary wide" hidden>
+              Save as new token
+            </button>
+          </section>
+          <details class="settings">
+            <summary>Settings <span>Optional</span></summary>
+            <div class="settings-content">
+              <div class="section-heading">
+                <h2>Your dimensions</h2>
+                <button type="button" id="reset" class="text-button">
+                  Reset defaults
+                </button>
+              </div>
+              <div class="parameters">
+                <div class="parameter">
+                  <label for="base">Base thickness</label>
+                  <div class="number-wrap">
+                    <input id="base" type="number" step="0.1" /><span>mm</span>
+                  </div>
+                </div>
+                <div class="parameter">
+                  <label for="relief">Relief height</label>
+                  <div class="number-wrap">
+                    <input id="relief" type="number" step="0.1" /><span>mm</span>
+                  </div>
+                </div>
+              </div>
+              <p class="tiny">
+                Designed for a 0.4 mm nozzle. Print the relief in a second color
+                by changing the filament at the base thickness.
+              </p>
+            </div>
+          </details>
+        </aside>
+        <section class="preview-panel" aria-labelledby="preview-title">
+          <div class="preview-heading">
+            <div>
+              <p class="eyebrow">YOUR TOKEN</p>
+              <h2 id="preview-title">Ready for orders.</h2>
+            </div>
+            <span class="preview-badge">3D PREVIEW</span>
+          </div>
+          <div class="viewport">
+            <div class="viewer-label">3D / MILLIMETERS</div>
+            <canvas
+              id="viewer"
+              aria-label="Rotatable 3D preview of your token"
+            ></canvas>
+            <div class="busy" id="busy" hidden>
+              <span></span> Creating your token …
+            </div>
+            <button
+              class="view-reset"
+              id="view-reset"
+              title="Reset view"
+              aria-label="Reset view"
+            >
+              ↺
+            </button>
+            <div class="viewer-hint">
+              Drag to rotate <span>·</span> Scroll to zoom
+            </div>
+          </div>
+          <div class="preview-bottom">
+            <figure class="flat-preview">
+              <figcaption>2D PREVIEW</figcaption>
+              <img id="flat" alt="Flat preview of your token" hidden />
+            </figure>
+            <div class="stats">
+              <div><span>OUTER SIZE</span><strong id="bounds">—</strong></div>
+              <div>
+                <span>TOTAL HEIGHT</span><strong id="total-height">—</strong>
+              </div>
+              <div><span>VOLUME</span><strong id="volume">—</strong></div>
+            </div>
+            <p id="status" role="status" aria-live="polite"></p>
+            <div class="export-row">
+              <button id="download-svg" class="secondary" disabled>
+                Download SVG
+              </button>
+              <button id="download" class="primary" disabled>
+                Download STL <span aria-hidden="true">↓</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="library" aria-labelledby="mine-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">SAVED IN THIS BROWSER</p>
+            <h2 id="mine-title">My tokens</h2>
+          </div>
+        </div>
+        <p class="tiny" id="mine-empty">
+          Nothing saved yet. Create a token above and save it.
+        </p>
+        <div class="grid" id="mine"></div>
+      </section>
+      <section class="library" aria-labelledby="ready-title">
+        <div class="library-heading">
+          <div>
+            <p class="eyebrow">READY-MADE</p>
+            <h2 id="ready-title">Tokens by faction</h2>
+          </div>
+          <button type="button" id="zip-all" class="primary">
+            Download all (ZIP) <span aria-hidden="true">↓</span>
+          </button>
+        </div>
+        <p class="tiny">
+          Ready-made tokens use the arrow and dimension settings from above.
+        </p>
+        <p id="library-status" role="status" aria-live="polite"></p>
+        <div id="ready"></div>
+      </section>
+      <footer>
+        <span>Unofficial fan project. Font: Courier Prime (SIL OFL 1.1).</span
+        ><span>No account. No upload. Just your tokens.</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

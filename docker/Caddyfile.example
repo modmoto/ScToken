@@ -1,0 +1,10 @@
+# Add these blocks to the EXISTING host-bootstrap/caddy/Caddyfile.
+sctoken.modmoto.dev {
+    encode zstd gzip
+    reverse_proxy http://sc-token-prod:80
+}
+
+test.sctoken.modmoto.dev {
+    encode zstd gzip
+    reverse_proxy http://sc-token-dev:80
+}

@@ -1,0 +1,21 @@
+name: $(Build.BuildID)
+
+trigger:
+  - main
+
+stages:
+  - template: build/build-stage.yml
+
+  - template: deploy/deploy-stage.yml
+    parameters:
+      name: Test
+      environment: sc-token-test
+      envFile: test.env
+      condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+
+  - template: deploy/deploy-stage.yml
+    parameters:
+      name: Prod
+      environment: sc-token-prod
+      envFile: prod.env
+      condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
