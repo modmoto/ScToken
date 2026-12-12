@@ -1,4 +1,4 @@
-import { mirror, mirrorX, slats, square } from "../shapes.js";
+import { ellipse, mirror, mirrorX, slats } from "../shapes.js";
 
 const half = 490;
 const height = 360;
@@ -7,13 +7,14 @@ const outlineArrow = [
   [184, -60],
   [184, -46],
   [102, -46],
-  [102, 0],
+  [102, -24],
+  [126, 0],
 ];
 const lineArrow = [
   [0, -176],
   [114, -78],
-  [58, -78],
-  [58, 32],
+  [70, -78],
+  [70, 32],
 ];
 const lineBody = [
   [156, 32],
@@ -43,22 +44,22 @@ function hatches(frameWidth) {
     [184, 46],
   ];
   const bottom = [
-    [-66, height - 46],
-    [66, height - 46],
-    [80, height - inner],
-    [-80, height - inner],
+    [-61, height - 46],
+    [61, height - 46],
+    [91, height - inner],
+    [-91, height - inner],
   ];
   const left = [
-    [-half + inner, 140],
-    [-446, 156],
-    [-446, 204],
-    [-half + inner, 220],
+    [-half + inner, 111],
+    [-444, 141],
+    [-444, 219],
+    [-half + inner, 249],
   ];
-  const leftPieces = slats(left, slanted(-460), [163, 197], 15);
+  const leftPieces = slats(left, slanted(180 - 459), [-16, 16], 17);
   return [
     ...slats(mirrorX(top), slanted(32), [-277, -245, -213], 17),
     ...slats(top, slanted(32), [213, 245, 277], 17),
-    ...slats(bottom, slanted(height - 32), [-32, 0, 32], 17),
+    ...slats(bottom, slanted(height - 31), [-32, 0, 32], 17),
     ...leftPieces,
     ...leftPieces.map(mirrorX),
   ];
@@ -70,8 +71,8 @@ function dots(arrow) {
     [455, height - 35],
     [102, height - 35],
   ];
-  if (arrow) sides.push([71, 18]);
-  return sides.flatMap(([x, y]) => [square(x, y, 12), square(-x, y, 12)]);
+  if (arrow) sides.push([90, 11]);
+  return sides.flatMap(([x, y]) => [ellipse(x, y, 8), ellipse(-x, y, 8)]);
 }
 
 export default {
