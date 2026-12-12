@@ -42,17 +42,6 @@
               ></div>
             </div>
             <div class="field">
-              <label for="frame-file">Own frame · SVG <em>stays in this browser</em></label>
-              <input id="frame-file" type="file" accept=".svg,image/svg+xml" />
-              <p class="tiny">
-                Filled and stroked shapes become the relief. Optional ids:
-                “base” for the outline, “text” for the text area.
-              </p>
-              <button type="button" id="remove-frame" class="text-button" hidden>
-                Remove this frame
-              </button>
-            </div>
-            <div class="field">
               <label for="line1">Text · line 1</label>
               <input id="line1" type="text" maxlength="40" autocomplete="off" />
             </div>
@@ -128,6 +117,17 @@
                 Designed for a 0.4 mm nozzle. Print the relief in a second color
                 by changing the filament at the base thickness.
               </p>
+              <div class="field">
+                <label for="frame-file">Own frame · SVG <em>stays in this browser</em></label>
+                <input id="frame-file" type="file" accept=".svg,image/svg+xml" />
+                <p class="tiny">
+                  Filled and stroked shapes become the relief. Optional ids:
+                  “base” for the outline, “text” for the text area.
+                </p>
+                <button type="button" id="remove-frame" class="text-button" hidden>
+                  Remove this frame
+                </button>
+              </div>
             </div>
           </details>
         </aside>
