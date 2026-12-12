@@ -1,114 +1,125 @@
-import { diamond, ellipse, mirror, pairs, path } from "../shapes.js";
+import { diamond, mirror, mirrorX } from "../shapes.js";
 
-const outlineArrow = path(
-  [0, -238],
-  [
-    [28, -172],
-    [92, -110],
-    [188, -56],
-  ],
-  [
-    [146, -62],
-    [116, -56],
-    [98, -40],
-  ],
-  [
-    [88, -24],
-    [96, -6],
-    [124, 0],
-  ],
-);
-const outlinePlain = [
-  [0, 0],
-  [124, 0],
-];
-const outlineBody = path(
-  [124, 0],
+function smooth(start, ...segments) {
+  const pts = [start];
+  for (const s of segments) {
+    if (typeof s[0] === "number") {
+      pts.push(s);
+      continue;
+    }
+    const [a, b, c, d] = [pts.at(-1), ...s];
+    for (let i = 1; i <= 64; i++) {
+      const t = i / 64,
+        u = 1 - t;
+      pts.push(
+        [0, 1].map(
+          (k) =>
+            u * u * u * a[k] +
+            3 * u * u * t * b[k] +
+            3 * u * t * t * c[k] +
+            t * t * t * d[k],
+        ),
+      );
+    }
+  }
+  return pts;
+}
+
+const side = [
   [250, 0],
   [
-    [300, 0],
-    [340, -14],
-    [372, -48],
+    [320, 0],
+    [380, -20],
+    [420, -64],
   ],
   [
-    [378, -6],
-    [404, 22],
-    [428, 54],
-  ],
-  [
-    [450, 92],
-    [462, 144],
+    [428, 40],
+    [452, 120],
     [490, 180],
   ],
   [
-    [462, 216],
-    [450, 268],
-    [428, 306],
+    [452, 240],
+    [428, 320],
+    [412, 424],
   ],
   [
-    [404, 338],
-    [378, 366],
-    [372, 408],
-  ],
-  [
-    [340, 374],
-    [300, 360],
+    [376, 380],
+    [320, 360],
     [250, 360],
   ],
-  [0, 360],
-).slice(1);
+];
+
+const flip = (polygon) => polygon.map(([x, y]) => [x, 360 - y]).reverse();
+const chevron = [
+  [-90, 309],
+  [-77.8, 309],
+  [0, 270.1],
+  [77.8, 309],
+  [90, 309],
+  [90, 320],
+  [75.2, 320],
+  [0, 282.4],
+  [-75.2, 320],
+  [-90, 320],
+];
+const gap = [
+  [-88, 262],
+  [88, 262],
+  [88, 330],
+  [-88, 330],
+];
+const gem = diamond(0, 330, 50, 25);
 
 export default {
   id: "protoss",
   label: "Protoss",
-  textWidth: 720,
-  design({ arrow, frameWidth, lineWidth }) {
-    const outline = mirror([
-      ...(arrow ? outlineArrow : outlinePlain),
-      ...outlineBody,
-    ]);
-    const bays = [
-      ellipse(474, 180, 76, 66),
-      ellipse(-474, 180, 76, 66),
-      ellipse(0, 364, 74, 60),
-      ellipse(204, 12, 94, 54),
-      ellipse(-204, 12, 94, 54),
+  textWidth: 660,
+  design({ arrow = true, frameWidth: fw, lineWidth: lw }) {
+    const top = arrow
+      ? [
+          [0, -300],
+          [118, -150],
+          [70, -54],
+          [
+            [84, -20],
+            [112, 0],
+            [156, 0],
+          ],
+        ]
+      : [
+          [0, -40],
+          [80, 0],
+        ];
+    const outline = mirror(smooth(...top, ...side, [80, 360], [0, 400]));
+    const line = mirror(smooth([0, 0], ...side, [0, 360]));
+    const facets = [
+      [
+        [23, -214],
+        [67, -159],
+        [40, -159],
+      ],
+      [
+        [41, -147],
+        [69, -147],
+        [23, -62],
+      ],
+    ];
+    const core = [
+      [0, -240],
+      [28, -153],
+      [0, -22],
+      [-28, -153],
     ];
     return {
       outline,
       parts: [
-        { band: outline, width: frameWidth },
-        { band: outline, inset: 36, width: lineWidth, bites: bays },
-        diamond(428, 180, 20, 42),
-        diamond(-428, 180, 20, 42),
-        diamond(0, 330, 46, 21),
-        ...pairs([
-          diamond(204, 40, 34, 16),
-          diamond(155, 30, 10, 10),
-          diamond(253, 30, 10, 10),
-          ellipse(402, 72, 9),
-          ellipse(402, 288, 9),
-        ]),
-        ...(arrow
-          ? [
-              diamond(0, -100, 23, 44),
-              ...pairs([
-                path(
-                  [36, -74],
-                  [
-                    [46, -44],
-                    [46, -8],
-                    [40, 18],
-                  ],
-                  [
-                    [62, -10],
-                    [64, -46],
-                    [36, -74],
-                  ],
-                ),
-              ]),
-            ]
-          : []),
+        { band: outline, width: fw + 2 },
+        { band: line, inset: 40, width: lw, cuts: [gap, flip(gap)] },
+        chevron,
+        flip(chevron),
+        ...(arrow ? [core, ...facets, ...facets.map(mirrorX)] : []),
+        gem,
+        flip(gem),
       ],
     };
   },
