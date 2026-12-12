@@ -1,4 +1,4 @@
-import { ellipse, mirror, mirrorX, slats } from "../shapes.js";
+import { ellipse, mirror, mirrorX, pairs, slats } from "../shapes.js";
 
 const half = 490;
 const height = 360;
@@ -7,8 +7,7 @@ const outlineArrow = [
   [184, -60],
   [184, -46],
   [102, -46],
-  [102, -24],
-  [126, 0],
+  [102, 0],
 ];
 const lineArrow = [
   [0, -176],
@@ -29,8 +28,8 @@ const lineBody = [
   [458, 245],
   [458, 292],
   [422, 328],
-  [158, 328],
-  [134, 304],
+  [145, 328],
+  [121, 304],
   [0, 304],
 ];
 
@@ -43,36 +42,52 @@ function hatches(frameWidth) {
     [306, 46],
     [184, 46],
   ];
+  const socket = (side) =>
+    Array.from({ length: 13 }, (_, i) => {
+      const angle = ((i * 17 - 102) * Math.PI) / 540;
+      return [
+        side * (106 - 26 * Math.cos(angle)),
+        height - 31 + 26 * Math.sin(angle),
+      ];
+    });
   const bottom = [
-    [-61, height - 46],
-    [61, height - 46],
-    [91, height - inner],
-    [-91, height - inner],
+    ...socket(1),
+    [106, height - inner],
+    [-106, height - inner],
+    ...socket(-1).reverse(),
   ];
-  const left = [
-    [-half + inner, 111],
-    [-444, 141],
-    [-444, 219],
-    [-half + inner, 249],
-  ];
-  const leftPieces = slats(left, slanted(180 - 459), [-16, 16], 17);
+  const sides = [144, 172, 200].map((y) => [
+    [-half + inner, y + 28],
+    [-446, y],
+    [-446, y + 16],
+    [-half + inner, y + 44],
+  ]);
   return [
-    ...slats(mirrorX(top), slanted(32), [-277, -245, -213], 17),
-    ...slats(top, slanted(32), [213, 245, 277], 17),
-    ...slats(bottom, slanted(height - 31), [-32, 0, 32], 17),
-    ...leftPieces,
-    ...leftPieces.map(mirrorX),
+    ...slats(mirrorX(top), slanted(31), [-277, -245, -213], 17),
+    ...slats(top, slanted(31), [213, 245, 277], 17),
+    ...slats(bottom, slanted(height - 31), [-32, 0, 32], 16),
+    ...sides,
+    ...sides.map(mirrorX),
   ];
 }
+
+const shaftDot = [83, 19];
+const shaftCorner = [
+  [83, -5],
+  [107, 19],
+  [83, 19],
+];
 
 function dots(arrow) {
   const sides = [
     [455, 35],
     [455, height - 35],
-    [102, height - 35],
+    [106, height - 31],
   ];
-  if (arrow) sides.push([90, 11]);
-  return sides.flatMap(([x, y]) => [ellipse(x, y, 8), ellipse(-x, y, 8)]);
+  return [
+    ...pairs(sides.map(([x, y]) => ellipse(x, y, 8))),
+    ...(arrow ? pairs([ellipse(...shaftDot, 6.5)]) : []),
+  ];
 }
 
 export default {
@@ -89,7 +104,11 @@ export default {
     return {
       outline,
       parts: [
-        { band: outline, width: frameWidth },
+        {
+          band: outline,
+          width: frameWidth,
+          cuts: arrow ? pairs([shaftCorner]) : [],
+        },
         { band: line, width: lineWidth },
         ...hatches(frameWidth),
         ...dots(arrow),

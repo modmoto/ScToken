@@ -61,7 +61,10 @@ export function createTokenSvg(api, font, options) {
       for (const bite of part.bites ?? [])
         area = keep(area.subtract(section(bite)));
       const hole = keep(area.offset(-part.width * unit, "Miter", 4));
-      return keep(area.subtract(hole));
+      let band = keep(area.subtract(hole));
+      for (const cut of part.cuts ?? [])
+        band = keep(band.subtract(section(cut)));
+      return band;
     });
     const frame = keep(api.CrossSection.union(parts));
     const glyphParts = [];
