@@ -16,7 +16,6 @@ const tokens = {
     "Move (-2)",
     "Move (-3)",
     "Coordinated Strike",
-    "Faction Indicator",
   ],
   zerg: [
     "Armour (-1)",
@@ -31,9 +30,7 @@ const tokens = {
     "Creep Tumor",
     "Bile Bomb",
     "Corrosive Bile",
-    "Dark Swarm",
     "Ravager Burrow",
-    "Faction Indicator",
   ],
   protoss: [
     "Hidden",
@@ -52,7 +49,6 @@ const tokens = {
     "Shade",
     "Force Field",
     "Force Wall",
-    "Faction Indicator",
   ],
 };
 
