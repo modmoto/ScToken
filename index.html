@@ -33,8 +33,13 @@
               </button>
             </div>
             <div class="field">
-              <label for="faction">Faction</label>
-              <select id="faction"></select>
+              <span class="field-label" id="faction-label">Faction</span>
+              <div
+                id="faction"
+                class="segmented"
+                role="radiogroup"
+                aria-labelledby="faction-label"
+              ></div>
             </div>
             <div class="field">
               <label for="frame-file">Own frame · SVG <em>stays in this browser</em></label>

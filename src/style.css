@@ -599,7 +599,8 @@ footer {
 .field {
   margin-bottom: 12px;
 }
-.field label {
+.field label,
+.field-label {
   display: block;
   font-size: 10px;
   color: #9ab4d0;
@@ -882,4 +883,46 @@ h2,
 }
 .viewport {
   border-block: 1px solid #24507c;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  padding: 1px;
+  background: var(--border);
+}
+.field .segmented label {
+  flex: 1 0 30%;
+  position: relative;
+  margin: 0;
+}
+.field .segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segmented span {
+  display: block;
+  padding: 10px 6px;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  background: #081120;
+  color: #9ab4d0;
+}
+.segmented label:hover span {
+  background: #12294a;
+}
+.segmented input:checked + span {
+  background: linear-gradient(#2a98ee, #14589a);
+  color: #fff;
+}
+.segmented input:focus-visible + span {
+  outline: 3px solid #ffb347;
+  outline-offset: -3px;
 }

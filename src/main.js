@@ -57,10 +57,27 @@ function persist() {
     );
 }
 
+Object.defineProperty($("faction"), "value", {
+  get() {
+    return this.querySelector("input:checked")?.value ?? "";
+  },
+  set(id) {
+    for (const input of this.querySelectorAll("input"))
+      input.checked = input.value === id;
+  },
+});
+
 function fillFactions() {
+  const choice = ({ id }, label) =>
+    element(
+      "label",
+      {},
+      element("input", { type: "radio", name: "faction", value: id }),
+      element("span", { textContent: label }),
+    );
   $("faction").replaceChildren(
-    ...Object.values(factions).map((f) => new Option(f.label, f.id)),
-    ...state.frames.map((f) => new Option(`Own: ${f.name}`, f.id)),
+    ...Object.values(factions).map((f) => choice(f, f.label)),
+    ...state.frames.map((f) => choice(f, `Own: ${f.name}`)),
   );
 }
 
