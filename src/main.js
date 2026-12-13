@@ -5,6 +5,8 @@ import { readFrameSvg } from "./frame-svg.js";
 import { factions } from "./factions/index.js";
 import {
   defaultSettings,
+  exportTokens,
+  importTokens,
   loadState,
   removeToken,
   saveState,
@@ -364,6 +366,7 @@ async function refreshThumbnails() {
 
 function renderMine() {
   $("mine-empty").hidden = state.tokens.length > 0;
+  $("export").disabled = !state.tokens.length;
   $("mine").replaceChildren(
     ...state.tokens.map((token) => {
       const stl = action("STL ↓", () => downloadToken(token, stl));
@@ -504,6 +507,36 @@ $("remove-frame").addEventListener("click", () => {
   formChanged();
 });
 $("faction").addEventListener("input", updateFrameControls);
+$("export").addEventListener("click", () =>
+  download(
+    exportTokens(state.tokens, state.frames),
+    "sc-token-my-tokens.json",
+    "application/json",
+  ),
+);
+$("import").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async () => {
+  const [file] = $("import-file").files;
+  $("import-file").value = "";
+  if (!file) return;
+  try {
+    const { tokens, frames, count } = importTokens(await file.text(), state);
+    const selected = $("faction").value;
+    state.tokens = tokens;
+    state.frames = frames;
+    fillFactions();
+    $("faction").value = selected;
+    setStatus(
+      `Imported ${count} ${count === 1 ? "token" : "tokens"}.`,
+      "",
+      "mine-status",
+    );
+    persist();
+    renderMine();
+  } catch (error) {
+    setStatus(error.message, "error", "mine-status");
+  }
+});
 $("zip-all").addEventListener("click", () =>
   downloadZip(defaultTokens, "sc-token-all.zip"),
 );

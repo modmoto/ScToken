@@ -190,7 +190,22 @@
             <p class="eyebrow">SAVED IN THIS BROWSER</p>
             <h2 id="mine-title">My tokens</h2>
           </div>
+          <div class="library-actions">
+            <button type="button" id="export" class="secondary">
+              Export JSON
+            </button>
+            <button type="button" id="import" class="secondary">
+              Import JSON
+            </button>
+            <input
+              id="import-file"
+              type="file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
         </div>
+        <p id="mine-status" role="status" aria-live="polite"></p>
         <p class="tiny" id="mine-empty">
           Nothing saved yet. Create a token above and save it.
         </p>

@@ -756,14 +756,17 @@ footer {
 .card-actions .danger {
   color: #ff7a66;
 }
-#library-status {
+#library-status,
+#mine-status {
   font-size: 13px;
   color: #8fd3ff;
 }
-#library-status:empty {
+#library-status:empty,
+#mine-status:empty {
   margin: 0;
 }
-#library-status.error {
+#library-status.error,
+#mine-status.error {
   color: #ff7a66;
 }
 @media (max-width: 700px) {
@@ -934,4 +937,11 @@ h2,
 .segmented input:focus-visible + span {
   outline: 3px solid #ffb347;
   outline-offset: -3px;
+}
+.library-actions {
+  display: flex;
+  gap: 8px;
+}
+.secondary:disabled {
+  cursor: not-allowed;
 }

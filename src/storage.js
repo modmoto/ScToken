@@ -88,3 +88,22 @@ export function upsertToken(tokens, id, settings, frames = []) {
 }
 
 export const removeToken = (tokens, id) => tokens.filter((t) => t.id !== id);
+
+export function exportTokens(tokens, frames) {
+  const used = frames.filter((f) => tokens.some((t) => t.faction === f.id));
+  return JSON.stringify({ tokens, frames: used }, null, 2);
+}
+
+export function importTokens(text, { tokens, frames }) {
+  const data = loadState({ getItem: () => text });
+  if (!data.tokens.length) throw new Error("No tokens found in this file.");
+  const merge = (imported, existing) => [
+    ...imported,
+    ...existing.filter((item) => !imported.some((i) => i.id === item.id)),
+  ];
+  return {
+    tokens: merge(data.tokens, tokens),
+    frames: merge(data.frames, frames),
+    count: data.tokens.length,
+  };
+}

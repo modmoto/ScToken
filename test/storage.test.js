@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   defaultSettings,
+  exportTokens,
+  importTokens,
   loadState,
   removeToken,
   saveState,
@@ -120,4 +122,35 @@ test("keeps own frames and the tokens that use them", () => {
   assert.deepEqual(state.frames, frames);
   assert.equal(state.settings.faction, "custom-a");
   assert.equal(state.tokens[0].faction, "custom-a");
+});
+
+test("exports tokens with their frames and imports them again", () => {
+  const design = { shapes: [], strokes: [], base: [], text: { width: 1 } };
+  const frames = [
+    { id: "custom-a", name: "Used", design },
+    { id: "custom-b", name: "Unused", design },
+  ];
+  let tokens = upsertToken([], "a", { ...defaultSettings }, frames);
+  tokens = upsertToken(
+    tokens,
+    "b",
+    { ...defaultSettings, faction: "custom-a" },
+    frames,
+  );
+  const file = exportTokens(tokens, frames);
+
+  const own = upsertToken([], "c", { ...defaultSettings });
+  const result = importTokens(file, { tokens: own, frames: [] });
+  assert.equal(result.count, 2);
+  assert.deepEqual(
+    result.tokens.map((t) => t.id),
+    ["b", "a", "c"],
+  );
+  assert.deepEqual(result.frames, [frames[0]]);
+  assert.equal(importTokens(file, result).tokens.length, 3);
+});
+
+test("rejects a file without tokens", () => {
+  for (const file of ["{not json", "[]", '{"tokens":[]}'])
+    assert.throws(() => importTokens(file, { tokens: [], frames: [] }));
 });
