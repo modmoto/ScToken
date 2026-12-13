@@ -2,9 +2,9 @@ import { factions } from "./factions/index.js";
 import { layoutText, textContours, textStyle } from "./text.js";
 
 export const defaults = {
-  width: 40,
-  base: 1.2,
-  relief: 0.6,
+  width: 50,
+  base: 2,
+  relief: 1,
   arrow: true,
 };
 

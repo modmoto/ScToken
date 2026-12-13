@@ -60,7 +60,7 @@ const cases = [
   ...["terran", "zerg", "protoss"].flatMap((faction) =>
     texts.flatMap((lines) =>
       [true, false].flatMap((arrow) =>
-        [30, 40, 100].map((width) => ({ faction, lines, arrow, width })),
+        [30, 50, 100].map((width) => ({ faction, lines, arrow, width })),
       ),
     ),
   ),
@@ -85,7 +85,7 @@ test("uses only the two relief levels", () => {
   const levels = new Set();
   for (let i = 2; i < mesh.positions.length; i += 3)
     levels.add(mesh.positions[i].toFixed(3));
-  assert.deepEqual([...levels].sort(), ["0.000", "1.200", "1.800"]);
+  assert.deepEqual([...levels].sort(), ["0.000", "2.000", "3.000"]);
 });
 
 test("relief stays on the base plate and text stays inside the frame", () => {
